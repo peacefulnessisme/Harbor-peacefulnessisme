@@ -1055,20 +1055,21 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
     // A floating pill (the user's pick): the open tab is a white capsule with its name; the others are icons.
     // A phone held sideways has little height: the pill is shorter, narrower and centred there.
     val sideways = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp > it.screenHeightDp }
-    val chipHeight = if (inTopBar) 34.dp else if (sideways) 36.dp else 44.dp
+    // Keep the floating glass navigation compact on phones without changing its visual identity.
+    val chipHeight = if (inTopBar) 32.dp else if (sideways) 32.dp else 36.dp
     Box(
         // In the top bar (a phone held sideways) the bar itself places it; at the bottom it clears the gesture bar.
         if (inTopBar) Modifier.fillMaxWidth()
         else Modifier.fillMaxWidth().navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 4.dp else 6.dp, bottom = if (sideways) 6.dp else 10.dp),
+            .padding(start = 18.dp, end = 18.dp, top = if (sideways) 3.dp else 4.dp, bottom = if (sideways) 4.dp else 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             Modifier.then(if (inTopBar) Modifier.widthIn(max = 420.dp) else if (sideways) Modifier.widthIn(max = 440.dp) else Modifier).fillMaxWidth()
-                .height(if (inTopBar) 44.dp else if (sideways) 48.dp else 58.dp).clip(RoundedCornerShape(50))
+                .height(if (inTopBar) 40.dp else if (sideways) 40.dp else 48.dp).clip(RoundedCornerShape(50))
                 .background(HarborColors.Elevated)
                 .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
-                .padding(horizontal = 7.dp),
+                .padding(horizontal = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -1095,13 +1096,13 @@ private fun TabChip(glyph: Int?, label: String, on: Boolean, height: androidx.co
             .background(if (on) HarborColors.Ink else Color.Transparent)
             .clickable(onClickLabel = name, onClick = onClick)
             .animateContentSize()
-            .padding(horizontal = if (on && glyph != null) 16.dp else 12.dp),
+            .padding(horizontal = if (on && glyph != null) 11.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         val tint = if (on) HarborColors.Canvas else HarborColors.InkSubtle
-        if (glyph != null) Icon(androidx.compose.ui.res.painterResource(glyph), if (on) null else name, tint = tint, modifier = Modifier.size(21.dp))
-        else Icon(androidx.compose.material.icons.Icons.Rounded.MoreHoriz, name, tint = tint, modifier = Modifier.size(24.dp))
+        if (glyph != null) Icon(androidx.compose.ui.res.painterResource(glyph), if (on) null else name, tint = tint, modifier = Modifier.size(19.dp))
+        else Icon(androidx.compose.material.icons.Icons.Rounded.MoreHoriz, name, tint = tint, modifier = Modifier.size(20.dp))
         if (on && glyph != null) {
             app.harbor.android.i18n.Text(label, color = HarborColors.Canvas, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             if (opensMenu) Icon(androidx.compose.material.icons.Icons.Rounded.UnfoldMore, null, tint = HarborColors.Canvas.copy(alpha = 0.6f), modifier = Modifier.size(15.dp))
