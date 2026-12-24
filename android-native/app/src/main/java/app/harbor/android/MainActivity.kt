@@ -1087,12 +1087,12 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier.widthIn(max = if (inTopBar) 420.dp else (if (big) 490.dp else 440.dp) + if (onSearch != null && app.harbor.android.data.KidsFilter.activeKid == null) 66.dp else 0.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         ) {
             Row(
-                Modifier.weight(1f).widthIn(max = if (inTopBar) 420.dp else if (big) 490.dp else 440.dp)
+                Modifier.weight(1f)
                     .height(if (inTopBar) 44.dp else if (sideways) 48.dp else if (big) 68.dp else 62.dp).clip(RoundedCornerShape(50))
                     .background(HarborColors.Elevated)
                     .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
