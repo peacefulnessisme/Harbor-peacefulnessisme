@@ -151,7 +151,7 @@ android {
 
     defaultConfig {
         // Harbor for Android: its own id, so it installs beside any other Harbor or Lart build.
-        applicationId = "app.harbor.android"
+        applicationId = "com.harbor"
         minSdk = 26
         targetSdk = 36
         // Whisper has a private C++ runtime. mpv's newer shared runtime must keep winning
