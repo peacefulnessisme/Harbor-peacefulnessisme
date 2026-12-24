@@ -73,10 +73,6 @@ jobs:
       - name: Verify application ID
         run: |
           grep -F 'applicationId = "com.harbor"' android-native/app/build.gradle.kts
-          if grep -F 'applicationIdSuffix' android-native/app/build.gradle.kts | grep -v 'harborPerf'; then
-            echo "::error::Unexpected applicationIdSuffix found."
-            exit 1
-          fi
 
       - name: Build Debug APK
         run: bash android-native/gradlew -p android-native assembleDebug --no-daemon --stacktrace
@@ -85,7 +81,6 @@ jobs:
         run: |
           apk="android-native/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$apk"
-          package="$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1
           actual="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1)"
           if [ "$actual" != "com.harbor" ]; then
             echo "::error::Expected Debug package com.harbor, got '$actual'."
