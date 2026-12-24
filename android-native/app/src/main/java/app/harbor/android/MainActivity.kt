@@ -1077,23 +1077,23 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
     val sideways = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp > it.screenHeightDp }
     // An upright tablet has the room for a slightly bigger pill.
     val big = !inTopBar && !sideways && app.harbor.android.ui.tabletLayout()
-    val chipHeight = if (inTopBar) 34.dp else if (sideways) 36.dp else if (big) 52.dp else 44.dp
+    val chipHeight = if (inTopBar) 34.dp else if (sideways) 36.dp else if (big) 52.dp else 38.dp
     Box(
         // In landscape the tabs stay in the top bar. In portrait, the floating navigation and
         // the independent Search action share one row with a visible gap between them.
         if (inTopBar) Modifier.fillMaxWidth()
         else Modifier.fillMaxWidth().navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 3.dp else 4.dp, bottom = if (sideways) 4.dp else 7.dp),
+            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 3.dp else 2.dp, bottom = if (sideways) 4.dp else 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             Modifier.widthIn(max = if (inTopBar) 420.dp else (if (big) 490.dp else 440.dp) + if (onSearch != null && app.harbor.android.data.KidsFilter.activeKid == null) 66.dp else 0.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             Row(
                 Modifier.weight(1f)
-                    .height(if (inTopBar) 44.dp else if (sideways) 48.dp else if (big) 68.dp else 62.dp).clip(RoundedCornerShape(50))
+                    .height(if (inTopBar) 44.dp else if (sideways) 48.dp else if (big) 68.dp else 50.dp).clip(RoundedCornerShape(50))
                     .background(HarborColors.Elevated)
                     .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
                     .padding(horizontal = 7.dp),
@@ -1113,13 +1113,13 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
             }
             if (!inTopBar && onSearch != null && app.harbor.android.data.KidsFilter.activeKid == null) {
                 Box(
-                    Modifier.size(54.dp).clip(RoundedCornerShape(50))
+                    Modifier.size(58.dp).clip(RoundedCornerShape(50))
                         .background(HarborColors.Elevated)
                         .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
                         .clickable(onClick = onSearch),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Search, "Search", tint = HarborColors.Ink, modifier = Modifier.size(25.dp))
+                    Icon(Icons.Rounded.Search, "Search", tint = HarborColors.Ink, modifier = Modifier.size(27.dp))
                 }
             }
         }
