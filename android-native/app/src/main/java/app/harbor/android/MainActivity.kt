@@ -538,7 +538,7 @@ private fun HarborRoot(repository: Repository) {
             // Hidden while the account menu or a full-screen reader is open, and in a tablet's Settings,
             // which has its own sidebar and Back (as the rail is there).
             val tabletSettings = route == Tab.Profile.route && app.harbor.android.ui.tabletLayout()
-            if (phoneBar && !wide && !sideways && !accountOpen && !readerFullscreen && !tabletSettings) TabBar(route, browseView, onSelect = onSection)
+            if (phoneBar && !wide && !sideways && !accountOpen && !readerFullscreen && !tabletSettings) TabBar(route, browseView, onSelect = onSection, onSearch = { searchOpen = true })
         },
     ) { padding ->
         // The phone's floating bar sits over the page: pages run underneath it and leave this much
@@ -1046,7 +1046,7 @@ private fun HarborRoot(repository: Repository) {
  * its name, then More for the others (Home, Discover, Movies and Shows come first unless you arranged them). Search and your picture live in the top bar.
  */
 @Composable
-private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, onSelect: (app.harbor.android.ui.PhoneSection) -> Unit) {
+private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, onSelect: (app.harbor.android.ui.PhoneSection) -> Unit, onSearch: (() -> Unit)? = null) {
     val settings = app.harbor.android.ui.HarborDisplay.settings
     val phoneOnly = !app.harbor.android.perf.Perf.isTv
     // The first four sections (Harbor's order, or yours from Settings > Customize navigation) sit in the bar and the
@@ -1079,30 +1079,48 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
     val big = !inTopBar && !sideways && app.harbor.android.ui.tabletLayout()
     val chipHeight = if (inTopBar) 34.dp else if (sideways) 36.dp else if (big) 52.dp else 44.dp
     Box(
-        // In the top bar (a phone held sideways) the bar itself places it; at the bottom it clears the gesture bar.
+        // In landscape the tabs stay in the top bar. In portrait, the floating navigation and
+        // the independent Search action share one row with a visible gap between them.
         if (inTopBar) Modifier.fillMaxWidth()
         else Modifier.fillMaxWidth().navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 4.dp else 6.dp, bottom = if (sideways) 6.dp else 10.dp),
+            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 3.dp else 4.dp, bottom = if (sideways) 4.dp else 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.widthIn(max = if (inTopBar) 420.dp else if (big) 490.dp else 440.dp).fillMaxWidth()
-                .height(if (inTopBar) 44.dp else if (sideways) 48.dp else if (big) 68.dp else 58.dp).clip(RoundedCornerShape(50))
-                .background(HarborColors.Elevated)
-                .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
-                .padding(horizontal = 7.dp),
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            sections.forEach { section ->
-                TabChip(section.glyph, section.label, section == current, chipHeight, big = big) { moreOpen = false; onSelect(section) }
+            Row(
+                Modifier.weight(1f).widthIn(max = if (inTopBar) 420.dp else if (big) 490.dp else 440.dp)
+                    .height(if (inTopBar) 44.dp else if (sideways) 48.dp else if (big) 68.dp else 62.dp).clip(RoundedCornerShape(50))
+                    .background(HarborColors.Elevated)
+                    .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
+                    .padding(horizontal = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                sections.forEach { section ->
+                    TabChip(section.glyph, section.label, section == current, chipHeight, big = big) { moreOpen = false; onSelect(section) }
+                }
+                if (folded) Box {
+                    // Inside one of them, "More" turns into that section, so the bar still says where you are.
+                    val inside = current?.takeIf { it in extras }
+                    if (inside != null) TabChip(inside.glyph, inside.label, true, chipHeight, opensMenu = true, big = big) { moreOpen = !moreOpen }
+                    else TabChip(null, "More", moreOpen, chipHeight, opensMenu = true, big = big) { moreOpen = !moreOpen }
+                    if (moreOpen) MorePanel(extras, current, below = inTopBar, onDismiss = { moreOpen = false }) { moreOpen = false; onSelect(it) }
+                }
             }
-            if (folded) Box {
-                // Inside one of them, "More" turns into that section, so the bar still says where you are.
-                val inside = current?.takeIf { it in extras }
-                if (inside != null) TabChip(inside.glyph, inside.label, true, chipHeight, opensMenu = true, big = big) { moreOpen = !moreOpen }
-                else TabChip(null, "More", moreOpen, chipHeight, opensMenu = true, big = big) { moreOpen = !moreOpen }
-                if (moreOpen) MorePanel(extras, current, below = inTopBar, onDismiss = { moreOpen = false }) { moreOpen = false; onSelect(it) }
+            if (!inTopBar && onSearch != null && app.harbor.android.data.KidsFilter.activeKid == null) {
+                Box(
+                    Modifier.size(54.dp).clip(RoundedCornerShape(50))
+                        .background(HarborColors.Elevated)
+                        .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
+                        .clickable(onClick = onSearch),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Search, "Search", tint = HarborColors.Ink, modifier = Modifier.size(25.dp))
+                }
             }
         }
     }
