@@ -1089,7 +1089,7 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         ) {
             Row(
                 Modifier.weight(1f).widthIn(max = if (inTopBar) 420.dp else if (big) 490.dp else 440.dp)
