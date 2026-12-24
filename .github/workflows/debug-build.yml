@@ -1,0 +1,103 @@
+name: Debug Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [testing]
+    paths:
+      - "android-native/**"
+      - ".github/workflows/debug-build.yml"
+      - "harbor-core/**"
+      - "src-tauri/vendor/librqbit/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debug-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: 27.2.12479018
+
+jobs:
+  android-debug:
+    name: Build Android Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;$NDK_VERSION" \
+            "cmake;3.22.1"
+
+      - name: Install Rust Android targets
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add \
+            aarch64-linux-android \
+            armv7-linux-androideabi \
+            x86_64-linux-android
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: android-native/harbor-core-jni
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-debug-${{ runner.os }}-${{ hashFiles('android-native/**/*.gradle.kts', 'android-native/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-debug-${{ runner.os }}-
+
+      - name: Verify application ID
+        run: |
+          grep -F 'applicationId = "com.harbor"' android-native/app/build.gradle.kts
+          if grep -F 'applicationIdSuffix' android-native/app/build.gradle.kts | grep -v 'harborPerf'; then
+            echo "::error::Unexpected applicationIdSuffix found."
+            exit 1
+          fi
+
+      - name: Build Debug APK
+        run: bash android-native/gradlew -p android-native assembleDebug --no-daemon --stacktrace
+
+      - name: Verify Debug APK package
+        run: |
+          apk="android-native/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          package="$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1
+          actual="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -1)"
+          if [ "$actual" != "com.harbor" ]; then
+            echo "::error::Expected Debug package com.harbor, got '$actual'."
+            exit 1
+          fi
+          echo "Verified Debug package: $actual" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Harbor-Debug-${{ github.sha }}
+          path: android-native/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
