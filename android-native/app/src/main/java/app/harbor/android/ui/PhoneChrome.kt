@@ -101,7 +101,7 @@ fun PhoneTopBar(solid: Boolean, modifier: Modifier = Modifier) {
             if (tabs != null) Box(Modifier.weight(1f).padding(start = 88.dp, end = 12.dp), contentAlignment = Alignment.Center) { tabs() }
             else Spacer(Modifier.weight(1f))
             // PC gives a kids profile no search.
-            if (tabs != null && app.harbor.android.data.KidsFilter.activeKid == null) Box(
+            if (app.harbor.android.data.KidsFilter.activeKid == null) Box(
                 Modifier.size(touch).clip(RoundedCornerShape(50)).clickable { actions?.onSearch?.invoke() },
                 contentAlignment = Alignment.Center,
             ) { Icon(painterResource(R.drawable.nav_search), "Search", tint = HarborColors.Ink, modifier = Modifier.size(if (tablet) 28.dp else 23.dp)) }
