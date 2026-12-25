@@ -538,7 +538,7 @@ private fun HarborRoot(repository: Repository) {
             // Hidden while the account menu or a full-screen reader is open, and in a tablet's Settings,
             // which has its own sidebar and Back (as the rail is there).
             val tabletSettings = route == Tab.Profile.route && app.harbor.android.ui.tabletLayout()
-            if (phoneBar && !wide && !sideways && !accountOpen && !readerFullscreen && !tabletSettings) TabBar(route, browseView, onSelect = onSection, onSearch = { searchOpen = true })
+            if (phoneBar && !wide && !sideways && !accountOpen && !readerFullscreen && !tabletSettings) TabBar(route, browseView, onSelect = onSection)
         },
     ) { padding ->
         // The phone's floating bar sits over the page: pages run underneath it and leave this much
@@ -1046,7 +1046,7 @@ private fun HarborRoot(repository: Repository) {
  * its name, then More for the others (Home, Discover, Movies and Shows come first unless you arranged them). Search and your picture live in the top bar.
  */
 @Composable
-private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, onSelect: (app.harbor.android.ui.PhoneSection) -> Unit, onSearch: (() -> Unit)? = null) {
+private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, onSelect: (app.harbor.android.ui.PhoneSection) -> Unit) {
     val settings = app.harbor.android.ui.HarborDisplay.settings
     val phoneOnly = !app.harbor.android.perf.Perf.isTv
     // The first four sections (Harbor's order, or yours from Settings > Customize navigation) sit in the bar and the
@@ -1077,26 +1077,26 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
     val sideways = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp > it.screenHeightDp }
     // An upright tablet has the room for a slightly bigger pill.
     val big = !inTopBar && !sideways && app.harbor.android.ui.tabletLayout()
-    val chipHeight = if (inTopBar) 34.dp else if (sideways) 36.dp else if (big) 52.dp else 38.dp
+    val chipHeight = if (inTopBar) 34.dp else if (sideways) 34.dp else if (big) 52.dp else 34.dp
     Box(
-        // In landscape the tabs stay in the top bar. In portrait, the floating navigation and
-        // the independent Search action share one row with a visible gap between them.
+        // In landscape the tabs stay in the top bar; in portrait the compact navigation sits at the bottom.
+        // Search stays in the phone's top bar beside the profile.
         if (inTopBar) Modifier.fillMaxWidth()
         else Modifier.fillMaxWidth().navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 3.dp else 2.dp, bottom = if (sideways) 4.dp else 4.dp),
+            .padding(start = 14.dp, end = 14.dp, top = if (sideways) 2.dp else 1.dp, bottom = if (sideways) 2.dp else 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.widthIn(max = if (inTopBar) 420.dp else (if (big) 490.dp else 440.dp) + if (onSearch != null && app.harbor.android.data.KidsFilter.activeKid == null) 66.dp else 0.dp).fillMaxWidth(),
+            Modifier.widthIn(max = if (inTopBar) 420.dp else if (big) 490.dp else 440.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             Row(
                 Modifier.weight(1f)
-                    .height(if (inTopBar) 44.dp else if (sideways) 48.dp else if (big) 68.dp else 50.dp).clip(RoundedCornerShape(50))
+                    .height(if (inTopBar) 44.dp else if (sideways) 44.dp else if (big) 68.dp else 44.dp).clip(RoundedCornerShape(50))
                     .background(HarborColors.Elevated)
                     .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
-                    .padding(horizontal = 7.dp),
+                    .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -1109,17 +1109,6 @@ private fun TabBar(route: String?, view: BrowseView, inTopBar: Boolean = false, 
                     if (inside != null) TabChip(inside.glyph, inside.label, true, chipHeight, opensMenu = true, big = big) { moreOpen = !moreOpen }
                     else TabChip(null, "More", moreOpen, chipHeight, opensMenu = true, big = big) { moreOpen = !moreOpen }
                     if (moreOpen) MorePanel(extras, current, below = inTopBar, onDismiss = { moreOpen = false }) { moreOpen = false; onSelect(it) }
-                }
-            }
-            if (!inTopBar && onSearch != null && app.harbor.android.data.KidsFilter.activeKid == null) {
-                Box(
-                    Modifier.size(58.dp).clip(RoundedCornerShape(50))
-                        .background(HarborColors.Elevated)
-                        .border(1.dp, HarborColors.EdgeSoft, RoundedCornerShape(50))
-                        .clickable(onClick = onSearch),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.Search, "Search", tint = HarborColors.Ink, modifier = Modifier.size(27.dp))
                 }
             }
         }
